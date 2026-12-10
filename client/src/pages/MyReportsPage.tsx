@@ -9,10 +9,11 @@ export function MyReportsPage() {
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'lost' | 'found'>('all');
   const [category, setCategory] = useState('All');
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'status'>('newest');
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const params = new URLSearchParams({ scope: 'mine', page: String(page), limit: '10' });
+    const params = new URLSearchParams({ scope: 'mine', page: String(page), limit: '10', sort });
     if (typeFilter !== 'all') params.set('type', typeFilter);
     if (category !== 'All') params.set('category', category);
     if (query.trim()) params.set('q', query.trim());
@@ -23,7 +24,7 @@ export function MyReportsPage() {
         setTotal(res.total);
       })
       .catch(() => {});
-  }, [query, typeFilter, category, page]);
+  }, [query, typeFilter, category, sort, page]);
 
   return (
     <div className="space-y-6">
@@ -37,6 +38,7 @@ export function MyReportsPage() {
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
+            aria-label="Search reports"
             value={query}
             onChange={(e) => {
               setPage(1);
@@ -72,6 +74,19 @@ export function MyReportsPage() {
           {ITEM_CATEGORIES.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
+        </select>
+        <select
+          aria-label="Sort reports"
+          value={sort}
+          onChange={(e) => {
+            setPage(1);
+            setSort(e.target.value as 'newest' | 'oldest' | 'status');
+          }}
+          className="rounded-xl border border-white/10 bg-[#060918] px-3 py-2 text-sm text-white"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="status">By Status</option>
         </select>
       </div>
 

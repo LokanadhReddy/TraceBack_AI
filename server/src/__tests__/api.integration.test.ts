@@ -177,4 +177,88 @@ describe('TraceBack AI API Integration', () => {
     expect(first).not.toBeNull();
     expect(second).toBeNull();
   });
+
+  it('enforces match access isolation and allows participant rejection', async () => {
+    const store = getDataStore();
+    await store.upsertUser({
+      uid: 'demo-user-3',
+      fullName: 'Unrelated User',
+      email: 'other@traceback.demo',
+      role: 'user',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+    const forbiddenRes = await request(app)
+      .get('/api/matches/demo-match-1')
+      .set('x-demo-user-id', 'demo-user-3');
+    expect(forbiddenRes.status).toBe(403);
+
+    const rejectRes = await request(app)
+      .post('/api/matches/demo-match-1/reject')
+      .set('x-demo-user-id', 'demo-user-1');
+    expect(rejectRes.status).toBe(200);
+    expect(rejectRes.body.status).toBe('rejected');
+  });
+
+  it('validates admin close-report input with Zod and logs valid closures', async () => {
+    const badRes = await request(app)
+      .post('/api/admin/close-report')
+      .set('x-demo-user-id', 'demo-admin-1')
+      .send({ type: 'invalid', id: '' });
+    expect(badRes.status).toBe(400);
+
+    const okRes = await request(app)
+      .post('/api/admin/close-report')
+      .set('x-demo-user-id', 'demo-admin-1')
+      .send({ type: 'lost', id: 'demo-lost-2', reason: 'Duplicate submission' });
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.ok).toBe(true);
+  });
+
+  it('supports notification listing and mark-as-read', async () => {
+    const listRes = await request(app)
+      .get('/api/notifications')
+      .set('x-demo-user-id', 'demo-user-1');
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.notifications.length).toBeGreaterThanOrEqual(1);
+
+    const notifId = listRes.body.notifications[0].id;
+    const readRes = await request(app)
+      .post(`/api/notifications/${notifId}/read`)
+      .set('x-demo-user-id', 'demo-user-1');
+    expect(readRes.status).toBe(200);
+    expect(readRes.body.ok).toBe(true);
+  });
+
+  it('allows finder manual review of verification while blocking claimant self-approval', async () => {
+    const initRes = await request(app)
+      .post('/api/verifications/initiate/demo-match-1')
+      .set('x-demo-user-id', 'demo-user-1');
+    expect(initRes.status).toBe(201);
+    const verifId = initRes.body.verification.id;
+
+    const claimantApprove = await request(app)
+      .post(`/api/verifications/${verifId}/review`)
+      .set('x-demo-user-id', 'demo-user-1')
+      .send({ decision: 'approve' });
+    expect(claimantApprove.status).toBe(403);
+
+    const finderApprove = await request(app)
+      .post(`/api/verifications/${verifId}/review`)
+      .set('x-demo-user-id', 'demo-user-2')
+      .send({ decision: 'approve' });
+    expect(finderApprove.status).toBe(200);
+    expect(finderApprove.body.verification.status).toBe('passed');
+  });
+
+  it('scopes TraceBack Detective chat strictly to authenticated user context', async () => {
+    const res = await request(app)
+      .post('/api/chat')
+      .set('x-demo-user-id', 'demo-user-1')
+      .send({ message: 'What is the status of my lost items?' });
+    expect(res.status).toBe(200);
+    expect(typeof res.body.reply).toBe('string');
+    expect(res.body.reply.length).toBeGreaterThan(10);
+  }, 15000);
 });

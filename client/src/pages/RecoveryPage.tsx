@@ -18,7 +18,7 @@ export function RecoveryPage() {
         setRecoveries(res.recoveries);
         setSafeLocations(res.safeHandoverLocations);
       })
-      .catch(() => {});
+      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load recoveries'));
   };
 
   useEffect(load, []);
@@ -89,11 +89,14 @@ export function RecoveryPage() {
                 {rec.status === 'Ownership Verified' && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs text-slate-300 mb-1">Safe Handover Location</label>
+                      <label htmlFor={`rec-loc-${rec.id}`} className="block text-xs text-slate-300 mb-1">
+                        Safe Handover Location
+                      </label>
                       <select
+                        id={`rec-loc-${rec.id}`}
                         value={selectedLoc[rec.id] || rec.suggestedHandoverLocation}
                         onChange={(e) => setSelectedLoc((p) => ({ ...p, [rec.id]: e.target.value }))}
-                        className="w-full rounded-xl border border-white/10 bg-[#060918] px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-white/10 bg-[#060918] px-3 py-2 text-xs text-white focus:border-purple-500 focus:outline-none"
                       >
                         {safeLocations.map((loc) => (
                           <option key={loc} value={loc}>{loc}</option>
@@ -101,13 +104,16 @@ export function RecoveryPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs text-slate-300 mb-1">Proposed Handover Time</label>
+                      <label htmlFor={`rec-time-${rec.id}`} className="block text-xs text-slate-300 mb-1">
+                        Proposed Handover Time
+                      </label>
                       <input
+                        id={`rec-time-${rec.id}`}
                         type="text"
                         placeholder="e.g., Tomorrow at 2:00 PM"
                         value={scheduledTime[rec.id] || ''}
                         onChange={(e) => setScheduledTime((p) => ({ ...p, [rec.id]: e.target.value }))}
-                        className="w-full rounded-xl border border-white/10 bg-[#060918] px-3 py-2 text-xs text-white"
+                        className="w-full rounded-xl border border-white/10 bg-[#060918] px-3 py-2 text-xs text-white focus:border-purple-500 focus:outline-none"
                       />
                     </div>
                     <button

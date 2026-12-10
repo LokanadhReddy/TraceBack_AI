@@ -14,7 +14,7 @@ export function VerificationPage() {
   const load = () => {
     apiRequest<{ verifications: VerificationRecord[] }>('/verifications')
       .then((res) => setVerifications(res.verifications))
-      .catch(() => {});
+      .catch((err) => setMessage(err instanceof Error ? err.message : 'Unable to load verifications'));
   };
 
   useEffect(load, []);
@@ -82,24 +82,30 @@ export function VerificationPage() {
 
                 {isClaimant && v.status === 'pending_answers' && (
                   <form onSubmit={(e) => handleSubmit(e, v)} className="space-y-4">
-                    {v.questions.map((q) => (
-                      <div key={q.id}>
-                        <label className="block text-sm font-medium text-white mb-1">{q.question}</label>
-                        <input
-                          type="text"
-                          required
-                          value={answers[v.id]?.[q.id] || ''}
-                          onChange={(e) =>
-                            setAnswers((prev) => ({
-                              ...prev,
-                              [v.id]: { ...(prev[v.id] || {}), [q.id]: e.target.value },
-                            }))
-                          }
-                          className="w-full rounded-xl border border-white/10 bg-[#060918] px-3.5 py-2 text-sm text-white focus:border-purple-500 focus:outline-none"
-                          placeholder="Enter your answer..."
-                        />
-                      </div>
-                    ))}
+                    {v.questions.map((q) => {
+                      const inputId = `verif-q-${v.id}-${q.id}`;
+                      return (
+                        <div key={q.id}>
+                          <label htmlFor={inputId} className="block text-sm font-medium text-white mb-1">
+                            {q.question}
+                          </label>
+                          <input
+                            id={inputId}
+                            type="text"
+                            required
+                            value={answers[v.id]?.[q.id] || ''}
+                            onChange={(e) =>
+                              setAnswers((prev) => ({
+                                ...prev,
+                                [v.id]: { ...(prev[v.id] || {}), [q.id]: e.target.value },
+                              }))
+                            }
+                            className="w-full rounded-xl border border-white/10 bg-[#060918] px-3.5 py-2 text-sm text-white focus:border-purple-500 focus:outline-none"
+                            placeholder="Enter your answer..."
+                          />
+                        </div>
+                      );
+                    })}
                     <button
                       type="submit"
                       className="rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white"
@@ -120,6 +126,13 @@ export function VerificationPage() {
                       AI Consistency Score: {v.aiAssessment.consistencyScore}%
                     </div>
                     <p className="text-xs text-slate-300">{v.aiAssessment.reasoning}</p>
+                    {v.aiAssessment.flaggedInconsistencies.length > 0 && (
+                      <ul className="list-disc pl-4 text-xs text-amber-300 space-y-0.5">
+                        {v.aiAssessment.flaggedInconsistencies.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
                     {v.status === 'passed' && (
                       <Link
                         to="/dashboard/recoveries"

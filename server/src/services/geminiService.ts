@@ -49,7 +49,16 @@ const verificationAssessmentSchema = z.object({
   flaggedInconsistencies: z.array(z.string().max(150)).max(6),
 });
 
+const MAX_ANALYSIS_CACHE_SIZE = 250;
 const analysisCache = new Map<string, ImageAnalysisResult>();
+
+function setAnalysisCache(key: string, value: ImageAnalysisResult) {
+  if (analysisCache.size >= MAX_ANALYSIS_CACHE_SIZE) {
+    const oldestKey = analysisCache.keys().next().value;
+    if (oldestKey) analysisCache.delete(oldestKey);
+  }
+  analysisCache.set(key, value);
+}
 let genaiClient: GoogleGenAI | null = null;
 
 function getClient(): GoogleGenAI | null {
@@ -66,7 +75,10 @@ function sanitizeForPrompt(input: string): string {
 
 function extractJson(text: string): unknown {
   const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-  return JSON.parse(cleaned);
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  const jsonSlice = start !== -1 && end > start ? cleaned.slice(start, end + 1) : cleaned;
+  return JSON.parse(jsonSlice);
 }
 
 // Heuristic attribute extractor when Gemini API key is not configured or unavailable
@@ -134,7 +146,7 @@ export async function analyzeItemImageAndText(params: {
       params.description,
       params.identifyingCharacteristics,
     );
-    analysisCache.set(hash, fallback);
+    setAnalysisCache(hash, fallback);
     return fallback;
   }
 
@@ -185,7 +197,7 @@ Identifying Characteristics: ${sanitizeForPrompt(params.identifyingCharacteristi
       analyzedBy: 'gemini',
       analyzedAt: new Date().toISOString(),
     };
-    analysisCache.set(hash, result);
+    setAnalysisCache(hash, result);
     return result;
   } catch (err) {
     logger.warn('Gemini image analysis failed, using heuristic fallback', {
@@ -197,7 +209,7 @@ Identifying Characteristics: ${sanitizeForPrompt(params.identifyingCharacteristi
       params.description,
       params.identifyingCharacteristics,
     );
-    analysisCache.set(hash, fallback);
+    setAnalysisCache(hash, fallback);
     return fallback;
   }
 }

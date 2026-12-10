@@ -310,10 +310,16 @@ export function ReportItemPage({ type }: { type: 'lost' | 'found' }) {
           <label className="block text-xs font-medium text-slate-300 mb-1.5">
             Upload Photo (JPEG, PNG, WebP — max 5MB)
           </label>
-          <label className="flex cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed border-purple-500/40 bg-[#060918]/70 px-4 py-6 text-sm text-slate-300 hover:border-cyan-400 transition-colors">
+          <label className="flex cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed border-purple-500/40 bg-[#060918]/70 px-4 py-6 text-sm text-slate-300 hover:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-400 transition-colors">
             <Upload className="h-5 w-5 text-purple-400" />
             <span>{imageFile ? imageFile.name : 'Click to select an item photo'}</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} className="hidden" />
+            <input
+              type="file"
+              aria-label="Upload item photo"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="sr-only"
+            />
           </label>
           {previewUrl && (
             <img src={previewUrl} alt="Item preview" className="mt-3 h-36 rounded-xl object-cover border border-white/10" />

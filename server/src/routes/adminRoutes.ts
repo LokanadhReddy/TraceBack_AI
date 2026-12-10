@@ -1,6 +1,13 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { getDataStore, generateId } from '../services/dataStore.js';
+
+const closeReportSchema = z.object({
+  type: z.enum(['lost', 'found']),
+  id: z.string().trim().min(1).max(64),
+  reason: z.string().trim().max(300).optional(),
+});
 
 export const adminRouter = Router();
 
@@ -49,7 +56,7 @@ adminRouter.get('/overview', async (_req, res, next) => {
 
 adminRouter.post('/close-report', async (req, res, next) => {
   try {
-    const { type, id, reason } = req.body as { type: 'lost' | 'found'; id: string; reason: string };
+    const { type, id, reason } = closeReportSchema.parse(req.body);
     const store = getDataStore();
     await store.updateReportStatus(type, id, 'Closed');
     await store.addAdminLog({
