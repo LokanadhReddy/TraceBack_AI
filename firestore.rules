@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Users collection: users can read/write their own profile (cannot self-escalate role)
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.role == 'user';
+      allow update: if (isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Public lost item reports (no private secrets stored here)
+    match /lostItems/{itemId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // Public found item reports (private verification info is stored in privateSecrets)
+    match /foundItems/{itemId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // Private verification secrets: NEVER readable by clients, only via Firebase Admin SDK on backend
+    match /privateSecrets/{secretId} {
+      allow read, write: if false;
+    }
+
+    // Matches: readable only by involved lostUserId, foundUserId, or admin
+    match /matches/{matchId} {
+      allow read: if isSignedIn() && (
+        resource.data.lostUserId == request.auth.uid ||
+        resource.data.foundUserId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false; // Managed exclusively by backend Agentic Engine
+    }
+
+    // Verifications: readable only by claimant, finder, or admin
+    match /verifications/{verificationId} {
+      allow read: if isSignedIn() && (
+        resource.data.claimantId == request.auth.uid ||
+        resource.data.finderId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false; // Managed exclusively by backend Verification Agent
+    }
+
+    // Notifications: readable & mark-as-read by recipient
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false;
+    }
+
+    // Recoveries: readable only by owner, finder, or admin
+    match /recoveries/{recoveryId} {
+      allow read: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.finderId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false; // Managed exclusively by backend Recovery Agent
+    }
+
+    // Admin audit logs: admin read-only
+    match /adminLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

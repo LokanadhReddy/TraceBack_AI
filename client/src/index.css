@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #060918;
+    color: #f1f5f9;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  }
+}
+
+.tb-card {
+  background: linear-gradient(145deg, rgba(17, 24, 51, 0.92), rgba(11, 17, 36, 0.96));
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  box-shadow: 0 12px 36px -12px rgba(2, 6, 23, 0.75);
+}
+
+.tb-glow-purple {
+  box-shadow: 0 0 30px -8px rgba(139, 92, 246, 0.45);
+}
+
+.tb-glow-cyan {
+  box-shadow: 0 0 30px -8px rgba(34, 211, 238, 0.35);
+}

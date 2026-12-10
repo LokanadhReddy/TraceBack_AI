@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tb-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0B1124" />
+  <circle cx="28" cy="28" r="15" stroke="url(#tb-grad)" stroke-width="4" />
+  <path d="M39 39L52 52" stroke="url(#tb-grad)" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M28 19C24.7 19 22 21.7 22 25C22 29.5 28 35.5 28 35.5C28 35.5 34 29.5 34 25C34 21.7 31.3 19 28 19Z" fill="url(#tb-grad)" fill-opacity="0.25" stroke="#22D3EE" stroke-width="2" />
+  <circle cx="28" cy="25" r="2.3" fill="#22D3EE" />
+  <path d="M47 13L48.5 16.5L52 18L48.5 19.5L47 23L45.5 19.5L42 18L45.5 16.5L47 13Z" fill="#A78BFA" />
+</svg>
