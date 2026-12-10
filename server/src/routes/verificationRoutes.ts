@@ -34,10 +34,14 @@ verificationRouter.post('/initiate/:matchId', requireAuth, async (req, res, next
 verificationRouter.post('/:id/submit', requireAuth, async (req, res, next) => {
   try {
     const parsed = submitVerificationAnswersSchema.parse(req.body);
+    const normalizedAnswers = parsed.answers.map((a) => ({
+      questionId: a.questionId,
+      answer: a.answer,
+    }));
     const verification = await VerificationAgent.submitAnswers(
       String(req.params.id),
       req.user!.uid,
-      parsed.answers,
+      normalizedAnswers,
     );
     res.json({ verification });
   } catch (err) {

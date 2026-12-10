@@ -27,9 +27,14 @@ chatRouter.post('/', requireAuth, async (req, res, next) => {
       `Active recoveries (${myRecoveries.length}): ${myRecoveries.map((r) => `${r.status} at ${r.suggestedHandoverLocation}`).join(', ') || 'none'}`,
     ].join('\n');
 
+    const normalizedHistory = (parsed.history ?? []).map((h) => ({
+      role: h.role,
+      content: h.content,
+    }));
+
     const reply = await chatWithDetective({
       message: parsed.message,
-      history: parsed.history || [],
+      history: normalizedHistory,
       userContextSummary,
     });
 

@@ -192,7 +192,15 @@ Identifying Characteristics: ${sanitizeForPrompt(params.identifyingCharacteristi
     const parsed = imageAnalysisSchema.parse(extractJson(rawText));
 
     const result: ImageAnalysisResult = {
-      ...parsed,
+      objectCategory: parsed.objectCategory,
+      mainColor: parsed.mainColor,
+      secondaryColors: parsed.secondaryColors,
+      brand: parsed.brand,
+      shape: parsed.shape,
+      design: parsed.design,
+      patterns: parsed.patterns,
+      distinctiveCharacteristics: parsed.distinctiveCharacteristics,
+      structuredDescription: parsed.structuredDescription,
       confidenceNote: 'Structured visual attributes extracted by Gemini multimodal analysis.',
       analyzedBy: 'gemini',
       analyzedAt: new Date().toISOString(),
@@ -256,7 +264,13 @@ Characteristics: ${sanitizeForPrompt(found.identifyingCharacteristics)}
       model: 'gemini-3.5-flash-lite',
       contents: prompt,
     });
-    return semanticSimSchema.parse(extractJson(response.text || ''));
+    const parsed = semanticSimSchema.parse(extractJson(response.text || ''));
+    return {
+      similarityScore: parsed.similarityScore,
+      matchingPoints: parsed.matchingPoints,
+      differences: parsed.differences,
+      explanation: parsed.explanation,
+    };
   } catch (err) {
     logger.warn('Gemini semantic comparison failed, falling back to local semantic scorer', {
       error: err instanceof Error ? err.message : String(err),
@@ -373,7 +387,13 @@ Claimant Answers: ${JSON.stringify(params.answers)}
         model: 'gemini-3.5-flash-lite',
         contents: prompt,
       });
-      return verificationAssessmentSchema.parse(extractJson(response.text || ''));
+      const parsed = verificationAssessmentSchema.parse(extractJson(response.text || ''));
+      return {
+        consistencyScore: parsed.consistencyScore,
+        outcome: parsed.outcome,
+        reasoning: parsed.reasoning,
+        flaggedInconsistencies: parsed.flaggedInconsistencies,
+      };
     } catch (err) {
       logger.warn('Gemini verification assessment failed, using token consistency fallback', {
         error: err instanceof Error ? err.message : String(err),
