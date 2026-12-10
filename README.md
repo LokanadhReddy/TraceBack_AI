@@ -19,7 +19,7 @@ Traditional Lost & Found workflows rely on manual searching, scattered physical 
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide Icons
 - **Backend:** Node.js, Express.js, TypeScript, Zod, Helmet, Multer
-- **AI:** Google Gemini API (`@google/genai` — `gemini-2.5-flash`) for multimodal image understanding, semantic text similarity, dynamic verification questions, answer assessment, and the **TraceBack Detective** chat assistant
+- **AI:** Google Gemini API (`@google/genai` — `gemini-3.5-flash-lite`) for multimodal image understanding, semantic text similarity, dynamic verification questions, answer assessment, and the **TraceBack Detective** chat assistant
 - **Google Cloud & Firebase:** Firebase Authentication, Cloud Firestore, Firebase Storage, Google Cloud Run, Google Cloud Build, Google Cloud Logging
 - **Testing:** Vitest, Supertest, React Testing Library
 

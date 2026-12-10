@@ -85,15 +85,29 @@ export const MatchingAgent = {
       candidateCount: candidates.length,
     });
 
+    const eligibleCandidates = candidates.filter(
+      (c) =>
+        c.userId !== newReport.userId &&
+        c.status !== 'Successfully Returned' &&
+        c.status !== 'Closed',
+    );
+
+    // Fast local pre-score in parallel; only invoke Gemini semantic comparison for plausible candidates (>= 35)
+    const evaluatedList = await Promise.all(
+      eligibleCandidates.map(async (candidate) => {
+        const lost = newReport.type === 'lost' ? newReport : candidate;
+        const found = newReport.type === 'found' ? newReport : candidate;
+        const preCheck = await evaluateCandidateMatch(lost, found, false);
+        if (preCheck.overallScore < 35) {
+          return { lost, found, evaluated: preCheck };
+        }
+        const evaluated = await evaluateCandidateMatch(lost, found, true);
+        return { lost, found, evaluated };
+      }),
+    );
+
     const createdMatches: MatchRecord[] = [];
-    for (const candidate of candidates) {
-      if (candidate.userId === newReport.userId) continue; // Don't match user against own report
-      if (candidate.status === 'Successfully Returned' || candidate.status === 'Closed') continue;
-
-      const lost = newReport.type === 'lost' ? newReport : candidate;
-      const found = newReport.type === 'found' ? newReport : candidate;
-
-      const evaluated = await evaluateCandidateMatch(lost, found);
+    for (const { lost, found, evaluated } of evaluatedList) {
       if (evaluated.overallScore < MIN_MATCH_NOTIFICATION_SCORE) {
         continue;
       }

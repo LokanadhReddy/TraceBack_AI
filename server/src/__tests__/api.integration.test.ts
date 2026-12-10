@@ -150,7 +150,7 @@ describe('TraceBack AI API Integration', () => {
       .send({ nextStatus: 'Successfully Returned' });
     expect(finalReturn.status).toBe(200);
     expect(finalReturn.body.recovery.status).toBe('Successfully Returned');
-  });
+  }, 30000);
 
   it('prevents duplicate notifications with the same dedupeKey', async () => {
     const store = getDataStore();

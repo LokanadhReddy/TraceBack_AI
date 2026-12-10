@@ -172,7 +172,7 @@ Identifying Characteristics: ${sanitizeForPrompt(params.identifyingCharacteristi
     }
 
     const response = await client.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents,
     });
 
@@ -241,7 +241,7 @@ Characteristics: ${sanitizeForPrompt(found.identifyingCharacteristics)}
 </UNTRUSTED_USER_TEXT>`;
 
     const response = await client.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: prompt,
     });
     return semanticSimSchema.parse(extractJson(response.text || ''));
@@ -276,7 +276,7 @@ Finder's Private Verification Notes (DO NOT LEAK): ${sanitizeForPrompt(params.pr
 </UNTRUSTED_USER_TEXT>`;
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         contents: prompt,
       });
       const parsed = verificationQuestionsSchema.parse(extractJson(response.text || ''));
@@ -358,7 +358,7 @@ Claimant Answers: ${JSON.stringify(params.answers)}
 </UNTRUSTED_USER_TEXT>`;
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         contents: prompt,
       });
       return verificationAssessmentSchema.parse(extractJson(response.text || ''));
@@ -433,7 +433,7 @@ USER: ${sanitizeForPrompt(params.message)}
 Reply concisely, helpfully, and in a trustworthy detective tone.`;
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         contents: prompt,
       });
       if (response.text) return response.text.trim();

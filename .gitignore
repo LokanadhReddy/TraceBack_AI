@@ -16,7 +16,8 @@ server/dist/
 *.key
 serviceAccountKey.json
 firebase-adminsdk-*.json
-
+.env.*
+!.env.example
 # Logs and caches
 *.log
 npm-debug.log*
@@ -24,3 +25,4 @@ npm-debug.log*
 Thumbs.db
 coverage/
 .vitest/
+.vercel/
